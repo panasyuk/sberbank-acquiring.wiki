@@ -30,22 +30,25 @@ end
 
 ```erb
 <% # app/views/sberbank_payments/new.html.erb %>
-<%= form_for :sberbank_payment do |f| %>
+<%= form_for :sberbank_payment, url: sberbank_payments_path, method: :post do |f| %>
 <%= f.label :amount %>
-<%= f.text_field :amount %>
+<%= f.text_field :amount, placeholder: 'in cents', required: true %>
 <%= f.label :order_number %>
-<%= f.text_field :order_number %>
+<%= f.text_field :order_number, required: true %>
+<%= f.submit %>
 <% end %>
 ```
 
 ```erb
 <% # app/views/sberbank_payments/fail.html.erb %>
-Ошибка обработки платежа.
+Payment processing failed.
+<%= link_to 'Back', new_sberbank_payment_path %>
 ```
 
 ```erb
 <% # app/views/sberbank_payments/success.html.erb %>
-Ваш платеж успешно обработан.
+Payment processing succeeded.
+<%= link_to 'Back', new_sberbank_payment_path %>
 ```
 
 ```ruby
@@ -57,7 +60,7 @@ class SberbankPaymentsController < ApplicationController
   def new; end
 
   def create
-    register_params = sberbank_payment_params.clone
+    register_params = sberbank_payment_params.to_unsafe_hash
     register_params[:return_url] = success_sberbank_payments_url
     register_params[:fail_url] = fail_sberbank_payments_url
 
