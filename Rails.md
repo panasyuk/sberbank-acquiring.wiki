@@ -32,7 +32,7 @@ end
 <% # app/views/sberbank_payments/new.html.erb %>
 <%= form_for :sberbank_payment, url: sberbank_payments_path, method: :post do |f| %>
 <%= f.label :amount %>
-<%= f.text_field :amount, placeholder: 'in cents', required: true %>
+<%= f.number_field :amount, placeholder: 'in cents', required: true %>
 <%= f.label :order_number %>
 <%= f.text_field :order_number, required: true %>
 <%= f.submit %>
