@@ -26,17 +26,17 @@ client = SBRF::Acquiring::Client.new(token: ENV['SBRF_TOKEN'])
 ### Выполнение запросов
 Объект клиента поддерживает следующие методы для отправки запросов:
 
-| Название метода                   | Путь API                                |
-| --------------------------------- | --------------------------------------- |
-| #deposit                          | /payment/rest/deposit.do                |
-| #get_order_status_extended        | /payment/rest/getOrderStatusExtended.do |
-| #payment                          | /payment/rest/payment.do                |
-| #payment_sber_pay                 | /payment/rest/paymentSberPay.do         |
-| #refund                           | /payment/rest/refund.do                 |
-| #register                         | /payment/rest/register.do               |
-| #register_pre_auth                | /payment/rest/registerPreAuth.do        |
-| #reverse                          | /payment/rest/reverse.do                |
-| #verify_enrollment                | /payment/rest/verifyEnrollment.do       |
+| Название метода                     | Путь API                                |
+| ----------------------------------- | --------------------------------------- |
+| `#deposit`                          | /payment/rest/deposit.do                |
+| `#get_order_status_extended`        | /payment/rest/getOrderStatusExtended.do |
+| `#payment`                          | /payment/rest/payment.do                |
+| `#payment_sber_pay`                 | /payment/rest/paymentSberPay.do         |
+| `#refund`                           | /payment/rest/refund.do                 |
+| `#register`                         | /payment/rest/register.do               |
+| `#register_pre_auth`                | /payment/rest/registerPreAuth.do        |
+| `#reverse`                          | /payment/rest/reverse.do                |
+| `#verify_enrollment`                | /payment/rest/verifyEnrollment.do       |
 
 Этот список будет дополняться по мере запросов от пользователей этого гема.
 
@@ -60,11 +60,11 @@ client.register(
 
 Список методов, поддерживаемых результатом команды:
 
-| Название                 | Класс результата            | Описание                                                                                         |
-| ------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------ |
-| #body                    | String                      | Тело HTTP ответа от сервера                                                                      |
-| #data                    | Hash                        | Результат парсинга JSON тела ответа от сервера. Может быть nil, если не удалось распарсить ответ |
-| #error?                  | Boolean                     | `true`, если данные не удалось распарсить или в ответе есть `errorCode` отличный от нуля.        |
-| #http_response или #http | наследник Net::HTTPResponse |                                                                                                  |
-| #request                 | SBRF::Acquiring::Request    |                                                                                                  |
-| #success?                | Boolean                     | `!error?`                                                                                        |
+| Название                     | Класс результата              | Описание                                                                                         |
+| ---------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| `#body`                      | `String`                      | Тело HTTP ответа от сервера                                                                      |
+| `#data`                      | `Hash`                        | Результат парсинга JSON тела ответа от сервера. Может быть nil, если не удалось распарсить ответ |
+| `#error`?                    | `Boolean`                     | `true`, если данные не удалось распарсить или в ответе есть `errorCode` отличный от нуля.        |
+| `#http_response` или `#http` | наследник `Net::HTTPResponse` |                                                                                                  |
+| `#request`                   | `SBRF::Acquiring::Request`    |                                                                                                  |
+| `#success`?                  | `Boolean`                     | `!error?`                                                                                        |
