@@ -55,6 +55,15 @@ client.register(
 
 Следующая особенность использования этого гема - параметры в формате JSON. Согласно документации, JSON API принимает в запросах структурированные параметры в формате JSON. Это относится к объектам, лежащим ниже первого уровня. То есть параметр `json_params: { email: 'test@example.com' }` должен быть представлен в виде параметра так: `jsonParams={"email":"test@example.com"}`. Чтобы достичь этого, при подготовке параметров, код клиента сначала рекурсивно преобразует все ключи в *camelCase*, а затем преобразует все структуры ниже первого уровня в JSON. В результате получаются вот такие параметры запроса: `amount=1000&orderNumber=order%231&returnUrl=https%3A%2F%2Fexample.com%2Fsberbank%2Fsuccess&jsonParams=%7B%22email%22%3A%22test%40example.com%22%7D`
 
+### Выполнение произвольных запросов
+Объект клиента позволяет выполнять произвольные запросы к JSON API при том же способе обработки параметров.
+
+```ruby
+client.execute(path: '/payment/rest/getOrderStatusExtended.do', params: { order_id: 'some-order-id' })
+```
+
+Результатом запроса можно будет пользоваться точно так же, как и результатом команды.
+
 ### Результат команды
 Все команды возвращают (и должны возвращать) объект класса `SBRF::Acquiring::CommandResponseDecorator`, либо схожий по интерфейсу и поведению объект.
 
@@ -68,3 +77,14 @@ client.register(
 | `#http_response` или `#http` | наследник `Net::HTTPResponse` |                                                                                                  |
 | `#request`                   | `SBRF::Acquiring::Request`    |                                                                                                  |
 | `#success`?                  | `Boolean`                     | `!error?`                                                                                        |
+
+В дополнение к этим методам можно запрашивать поля первого уровня структуры #data в **underscore_case**:
+
+```ruby
+response = client.register(amount: 1000, order_id: 1)
+response.data #=> { "orderId" => "f3ced54d-45df-7c1a-f3ce-d54d04b11830", "formUrl" => "https://3dsec.sberbank.ru/payment/merchants/sbersafe/payment_ru.html?mdOrder=f3ced54d-45df-7c1a-f3ce-d54d04b11830" }
+response.order_id #=> "f3ced54d-45df-7c1a-f3ce-d54d04b11830"
+response.form_url #=> "https://3dsec.sberbank.ru/payment/merchants/sbersafe/payment_ru.html?mdOrder=f3ced54d-45df-7c1a-f3ce-d54d04b11830"
+reponse.absent_field
+NoMethodError: undefined method `absent_field' for #<Sberbank::Acquiring::CommandResponseDecorator:0x007fa5c41b1d10>
+```
