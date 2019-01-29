@@ -6,12 +6,13 @@
 
 ```ruby
 # Gemfile
-gem 'sberbank-acquiring', github: 'panasyuk/sberbank-acquiring'
+gem 'sberbank-acquiring', '~> 0.2.1'
 ```
 
 ```ruby
 # config/routes.rb
 Rails.application.routes.draw do
+  # GET  /sberbank_payments/callback
   # GET  /sberbank_payments/new
   # GET  /sberbank_payments/notify
   # GET  /sberbank_payments/success
@@ -19,6 +20,7 @@ Rails.application.routes.draw do
 
   resources :sberbank_payments, only: [:new, :create] do
     collection do
+      get :callback
       get :success
       get :fail
     end
@@ -29,11 +31,11 @@ end
 ```erb
 <% # app/views/sberbank_payments/new.html.erb %>
 <%= form_for :sberbank_payment, url: sberbank_payments_path, method: :post do |f| %>
-<%= f.label :amount %>
-<%= f.number_field :amount, placeholder: 'in cents', required: true %>
-<%= f.label :order_number %>
-<%= f.text_field :order_number, required: true %>
-<%= f.submit %>
+  <%= f.label :amount %>
+  <%= f.number_field :amount, placeholder: 'in cents', required: true %>
+  <%= f.label :order_number %>
+  <%= f.text_field :order_number, required: true %>
+  <%= f.submit %>
 <% end %>
 ```
 
@@ -52,13 +54,29 @@ Payment processing succeeded.
 ```ruby
 # app/controllers/sberbank_payments_controller.rb
 class SberbankPaymentsController < ApplicationController
-  before_action :validate_checksum!, only: :notify
+  before_action :validate_checksum!, only: :callback
 
   def fail; end
   def new; end
 
+  def callback
+    # Код обработки успешной оплаты
+    # params:
+    # :mdOrder - Уникальный номер заказа в системе платёжного шлюза.
+    # :orderNumber - Уникальный номер (идентификатор) заказа в системе продавца.
+    # :checksum - Аутентификационный код, или контрольная сумма, полученная из набора параметров.
+    # :operation - Тип операции, о которой пришло уведомление:
+    #   'approved' - операция удержания (холдирования) суммы;
+    #   'deposited' - операция завершения;
+    #   'reversed' - операция отмены;
+    #   'refunded' - операция возврата.
+    # :status - Индикатор успешности операции, указанной в параметре operation:
+    #   '1' - операция прошла успешно;
+    #   '0' - операция завершилась ошибкой.
+  end
+
   def create
-    register_params = sberbank_payment_params.to_unsafe_hash
+    register_params = sberbank_payment_params.to_unsafe_h
     register_params[:return_url] = success_sberbank_payments_url
     register_params[:fail_url] = fail_sberbank_payments_url
 
@@ -68,11 +86,8 @@ class SberbankPaymentsController < ApplicationController
       redirect_to sberbank_response.form_url
     else
       Rails.logger.error("Ошибка регистрации заказа. Сервер ответил: #{sberbank_response.http.body}")
-      render :fail, status: :internal_server_error
+      render :fail, status: :unprocessable_entity
     end
-  rescue => e
-    Rails.logger.error("Не удалось создать заказ. #{e.message}:\n#{e.backtrace}")
-    render :fail, status: :internal_server_error
   end
 
   def success
@@ -81,12 +96,9 @@ class SberbankPaymentsController < ApplicationController
       # Код обработки успешной оплаты
       # локальный заказ можно найти по sberbank_response.order_number
     else
-      Rails.logger.error("Ошибка регистрации заказа. Сервер ответил: #{sberbank_response.http.body}")
-      render :fail, status: :internal_server_error
+      Rails.logger.error("Ошибка проверки заказа. Сервер ответил: #{sberbank_response.http.body}")
+      render :fail, status: :unprocessable_entity
     end
-  rescue => e
-    Rails.logger.error("Не удалось завершить оплату заказа. #{e.message}:\n#{e.backtrace}")
-    render :fail, status: :internal_server_error
   end
 
   private
@@ -97,7 +109,14 @@ class SberbankPaymentsController < ApplicationController
 
   def sberbank_client
     @sberbank_client ||=
-      SBRF::Acquiring::Client.new(username: ENV['SBERBANK_USERNAME'], password: ENV['SBERBANK_PASSWORD'])
+      SBRF::Acquiring::Client.new(username: ENV['SBRF_USERNAME'], password: ENV['SBRF_PASSWORD'])
+  end
+
+  def validate_checksum!
+    params_to_validate = params.to_unsafe_h.except(:action, :controller, :sberbank_payment)
+    validator = SBRF::Acquiring::SymmetricKeyChecksumValidator.new(ENV['SBRF_SHARED_KEY'])
+
+    render :fail, status: :unprocessable_entity unless validator.valid?(params_to_validate)
   end
 end
 ```
