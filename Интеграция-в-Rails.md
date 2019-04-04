@@ -6,7 +6,7 @@
 
 ```ruby
 # Gemfile
-gem 'sberbank-acquiring', '~> 0.2.1'
+gem 'sberbank-acquiring', '~> 0.2'
 ```
 
 ```ruby
