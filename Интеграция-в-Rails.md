@@ -91,7 +91,7 @@ class SberbankPaymentsController < ApplicationController
   end
 
   def success
-    sberbank_reponse = sberbank_client.get_order_status_extended(params[:orderId])
+    sberbank_reponse = sberbank_client.get_order_status_extended(order_id: params[:orderId])
     if sberbank_reponse.success? && sberbank_response.order_status == SBRF::Acquiring::ORDER_AUTHORIZED
       # Код обработки успешной оплаты
       # локальный заказ можно найти по sberbank_response.order_number
